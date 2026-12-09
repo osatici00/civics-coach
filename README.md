@@ -2,7 +2,7 @@
 
 A study app for the U.S. citizenship civics test (2025 version). It shows real photos, gives a picture trick for each question, and runs a spoken mock interview. It is a PWA: one website that installs on a phone like an app and works offline.
 
-Eight lessons cover 120 of the 128 official questions. The other 8 have answers that depend on where you live or who is in office (your senators, representative, governor, state capital, the President, Vice President, Speaker and Chief Justice). They need a ZIP-code step and are not in the app yet.
+Nine lessons cover all 128 official questions. Lesson 9, **Your Leaders & Your State**, handles the 8 questions whose answers depend on who is in office or where you live. The person picks a state (or types a ZIP code, which only selects the state) and types their representative; everything is saved on the phone only.
 
 ## Run it
 
@@ -18,6 +18,8 @@ Then open http://127.0.0.1:8765. There is no build step and nothing to install.
 |---|---|
 | `data/uscis-2025-questions.json` | All 128 official questions and answers, word for word. Parsed from the USCIS M-1778 PDF (09/25). |
 | `js/lessons/*.js` | One file per lesson: its rooms, and for each question the picture, sticker and memory trick. No question text lives here. |
+| `data/officials.json` | Current President, Vice President, Speaker and Chief Justice (USCIS), plus every state's governor, senators (senate.gov, nga.org) and capital. Has an `asOf` date and its sources. **Update it after every election or appointment.** |
+| `js/officials.js` | Turns that data plus the person's saved state and representative into the answers for questions 23, 29, 30, 38, 39, 57, 61 and 62. ZIP to state uses the first three digits only. |
 | `js/lessons.js` | The lesson list. It fills in each question's official wording, answers and 65/20 star from the data file by question number. |
 | `js/photos.js` | Real photos, each with its credit, license and Wikimedia Commons page. Public domain or CC0 only. |
 | `js/match.js` | Checks spoken and typed answers. Accepts "435" or "four hundred thirty five", and ignores the optional words in parentheses. |
@@ -61,3 +63,11 @@ The earliest six photos:
 - A card can show one photo, a strip of several (`photo: ["a", "b"]` with `labels`), and a big overlay emoji that shows the memory trick on the picture (`overlay: { e, x, y, size, rot }`).
 - If a photo is used by several questions in one lesson, each reuse gets a different crop automatically. Set `crop: [zoom, x%, y%]` to choose one yourself.
 - The question card has to fit one phone screen (about 393×660) with no scrolling, with and without the answer showing.
+
+## Keeping officials current
+
+1. Re-download the senators list (https://www.senate.gov/general/contact_information/senators_cfm.xml) and the governors page (https://www.nga.org/governors/), and read the four national officials from https://www.uscis.gov/citizenship/testupdates.
+2. Update `data/officials.json` and its `asOf` date.
+3. The app warns people when the list is more than 6 weeks old.
+
+Representatives are not in the data: there are 435 and they change with every election, so the app links to house.gov and lets the person save their own.

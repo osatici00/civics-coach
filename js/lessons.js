@@ -8,8 +8,10 @@ import founding from "./lessons/founding.js";
 import civilwar from "./lessons/civilwar.js";
 import modern from "./lessons/modern.js";
 import symbols from "./lessons/symbols.js";
+import officials from "./lessons/officials.js";
+import { loadOfficials, answersFor, shownFor } from "./officials.js";
 
-export const LESSONS = [branches, ideas, govt2, rights, founding, civilwar, modern, symbols];
+export const LESSONS = [branches, ideas, govt2, rights, founding, civilwar, modern, symbols, officials];
 
 export async function loadOfficial() {
   const res = await fetch("data/uscis-2025-questions.json");
@@ -22,6 +24,14 @@ export async function loadOfficial() {
       if (!o) throw new Error(`Question ${q.n} is not in the official list`);
       q.q = o.q; q.a = o.answers; q.star = !!o.star; q.need = q.need || 1; q.lesson = L.id;
     });
+  });
+  await loadOfficials();
+  // The eight "answers vary" questions: the answers are computed from the officials data and what the person saved.
+  officials.questions.forEach((q) => {
+    q.dynamic = true;
+    Object.defineProperty(q, "a", { get: () => answersFor(q.n), set() {}, configurable: true });
+    Object.defineProperty(q, "shown", { get: () => shownFor(q.n), configurable: true });
+    Object.defineProperty(q, "ready", { get: () => answersFor(q.n).length > 0, configurable: true });
   });
   return off;
 }

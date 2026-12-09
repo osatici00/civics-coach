@@ -2,6 +2,7 @@ import { LESSONS, loadOfficial } from "./lessons.js";
 import { PHOTOS } from "./photos.js";
 import { isCorrect, countMatches, spoken } from "./match.js";
 import { say, stopSpeaking, canSpeak, canListen, listen } from "./speech.js";
+import { getMe, setMe, zipToState, officialsData } from "./officials.js";
 
 const app = document.getElementById("app");
 const lessonById = Object.fromEntries(LESSONS.map((L) => [L.id, L]));
@@ -62,6 +63,52 @@ function pictureHtml(q, r) {
   const o = q.overlay;
   const overlay = o ? `<span class="overlay" aria-hidden="true" style="left:${o.x}%;top:${o.y}%;font-size:${o.size || 64}px;transform:translate(-50%,-50%) rotate(${o.rot || 0}deg)">${o.e}</span>` : "";
   return inner + overlay;
+}
+
+// ---------------------------------------------------------------- "Your leaders & your state": set up once
+const fmtDate = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+function asOfText() {
+  const D = officialsData();
+  const old = (Date.now() - new Date(D.asOf + "T12:00:00")) / 864e5 > 45;
+  return `${old ? "⚠️ This list is more than 6 weeks old. " : ""}Officials as of ${fmtDate(D.asOf)}. President, Vice President, Speaker and Chief Justice: USCIS. Senators: senate.gov. Governors: nga.org. After an election or an appointment the answers change, so check <a href="https://www.uscis.gov/citizenship/testupdates" target="_blank" rel="noopener">uscis.gov/citizenship/testupdates</a> before your interview.`;
+}
+function mineHtml() {
+  const me = getMe(), st = officialsData().states[me.state];
+  if (!st) return `<p class="muted small">Choose your state to see your answers.</p>`;
+  return `<ul class="mine-list">
+    <li><b>Senators:</b> ${esc(st.senators.join(" and "))}</li>
+    <li><b>Governor:</b> ${esc(st.governor)}</li>
+    <li><b>Capital:</b> ${esc(st.capital)}</li>
+    <li><b>Representative:</b> ${me.rep ? esc(me.rep) : "not set yet (look it up below)"}</li></ul>`;
+}
+function setupHtml() {
+  const me = getMe(), D = officialsData();
+  const opts = Object.entries(D.states).map(([ab, st]) => `<option value="${ab}" ${me.state === ab ? "selected" : ""}>${esc(st.name)}</option>`).join("");
+  return `<div class="setup">
+    <h2>Set up your answers</h2>
+    <label>Your state<select id="st"><option value="">Choose your state…</option>${opts}</select></label>
+    <label>…or type your ZIP code<input id="zip" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="for example 53703"></label>
+    <p class="muted small" id="zipmsg">Your ZIP code only picks your state. It stays on this phone.</p>
+    <label>Your U.S. representative<input id="rep" autocomplete="off" value="${esc(me.rep || "")}" placeholder="the name you find at house.gov"></label>
+    <a class="small" href="https://www.house.gov/representatives/find-your-representative" target="_blank" rel="noopener">Find your representative at house.gov ↗</a>
+    <div id="mine">${mineHtml()}</div>
+    <p class="asof">${asOfText()}</p>
+  </div>`;
+}
+function bindSetup() {
+  const D = officialsData();
+  const st = app.querySelector("#st"), zip = app.querySelector("#zip"), rep = app.querySelector("#rep"), msg = app.querySelector("#zipmsg");
+  const refresh = () => { app.querySelector("#mine").innerHTML = mineHtml(); };
+  st.onchange = () => { setMe({ state: st.value }); refresh(); };
+  zip.oninput = () => {
+    const z = zip.value.replace(/\D/g, "").slice(0, 5); zip.value = z;
+    if (z.length < 5) { msg.textContent = "Your ZIP code only picks your state. It stays on this phone."; return; }
+    const ab = zipToState(z);
+    if (ab && D.states[ab]) { setMe({ state: ab }); st.value = ab; msg.textContent = `ZIP ${z} looks like ${D.states[ab].name}. Wrong? Change the state above.`; refresh(); }
+    else if (ab) msg.textContent = "Washington, D.C. and the territories have special answers: see the USCIS page below.";
+    else msg.textContent = "I couldn't match that ZIP code. Please choose your state above.";
+  };
+  rep.oninput = () => { setMe({ rep: rep.value.trim() }); refresh(); };
 }
 
 // ---------------------------------------------------------------- home: the list of lessons
@@ -164,9 +211,11 @@ function lessonPage(id) {
         <b>${plural(n, "question")}, split into ${plural(L.rooms.length, L.layout === "house" ? "room" : "stop")}.</b>
         Tap one to study just that part, or start at the beginning and go through everything in order.
       </div>
+      ${L.setup ? setupHtml() : ""}
       ${rooms}
       <a class="btn primary big" href="#/study/${L.id}/0">Start at the beginning<span class="btn-sub">all ${n} questions, in order</span></a>
     </section>`);
+  if (L.setup) bindSetup();
 }
 
 // ---------------------------------------------------------------- study: one question per screen, fits the phone
@@ -187,6 +236,8 @@ function study(scope, i) {
   const q = list[i];
   const L = lessonById[q.lesson];
   const r = L.rooms.find((x) => x.id === q.room);
+  const ans = q.shown || q.a;
+  const notReady = q.ready === false;
   const pk = Array.isArray(q.photo) ? q.photo[0] : q.photo;
   const ph = PHOTOS[pk] || {};
   const isReview = scope === "review";
@@ -216,10 +267,13 @@ function study(scope, i) {
           ${q.need > 1 ? `<div class="need">Give ${q.need} answers</div>` : ""}
           <button class="btn primary" data-act="reveal">Show answer</button>
           <div id="reveal" hidden class="stack tight">
-            <div class="answerbox">
-              <div class="lab">✅ The answer: say this</div>
-              <ul class="answers ${q.a.length > 5 ? "many" : ""}">${(q.a.length > LONG ? q.a.slice(0, SHOWN) : q.a).map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
-              ${q.a.length > LONG ? `<button class="more" data-act="more">+ ${q.a.length - SHOWN} more accepted answers</button>` : ""}
+            <div class="answerbox ${notReady ? "todo" : ""}">
+              <div class="lab">${notReady ? "⚙️ Set this up first" : "✅ The answer: say this"}</div>
+              ${notReady
+                ? `<p class="setmsg">${q.n === 29 ? "Look up your representative and save the name" : "Choose your state"} on the lesson page, and your answer shows here. <a href="#/lesson/officials">Set up now</a></p>`
+                : `<ul class="answers ${ans.length > 5 ? "many" : ""}">${(ans.length > LONG ? ans.slice(0, SHOWN) : ans).map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+              ${ans.length > LONG ? `<button class="more" data-act="more">+ ${ans.length - SHOWN} more accepted answers</button>` : ""}
+              ${q.dynamic ? `<div class="asof-mini">As of ${fmtDate(officialsData().asOf)}. Check <a href="https://www.uscis.gov/citizenship/testupdates" target="_blank" rel="noopener">uscis.gov/citizenship/testupdates</a> before your interview.</div>` : ""}`}
             </div>
             <div class="trick">
               <div class="lab">🧠 Memory trick <span>(only a helper. You don't say it.)</span></div>
@@ -241,11 +295,11 @@ function study(scope, i) {
   const next = () => { location.hash = i < list.length - 1 ? `#/study/${scope}/${i + 1}` : backHref; };
   app.querySelector('[data-act="reveal"]').onclick = (e) => { app.querySelector("#reveal").hidden = false; e.currentTarget.hidden = true; app.querySelector(".qcard").classList.add("revealed"); };
   app.querySelector('[data-act="more"]')?.addEventListener("click", (e) => {
-    const ul = app.querySelector(".answers"); ul.innerHTML = q.a.map((x) => `<li>${esc(x)}</li>`).join("");
+    const ul = app.querySelector(".answers"); ul.innerHTML = ans.map((x) => `<li>${esc(x)}</li>`).join("");
     ul.classList.add("lots"); e.currentTarget.remove();
   });
   app.querySelector('[data-act="hear-q"]')?.addEventListener("click", () => say(q.q));
-  app.querySelector('[data-act="hear-a"]')?.addEventListener("click", () => say(spoken(q.a[0])));
+  app.querySelector('[data-act="hear-a"]')?.addEventListener("click", () => say(spoken(ans[0] || "")));
   app.querySelector('[data-act="knew"]').onclick = () => { mark(q.n, true); next(); };
   app.querySelector('[data-act="notyet"]').onclick = () => { mark(q.n, false); next(); };
 }
@@ -253,7 +307,7 @@ function study(scope, i) {
 // ---------------------------------------------------------------- mock interview
 let iv = null;
 function interviewStart() {
-  iv = { list: shuffle(Q).slice(0, 20), i: 0, right: 0, wrong: 0, log: [] };
+  iv = { list: shuffle(Q.filter((q) => q.ready !== false)).slice(0, 20), i: 0, right: 0, wrong: 0, log: [] };
   interviewAsk();
 }
 function interviewAsk() {
@@ -324,7 +378,7 @@ function finishGrade(q, reply, ok, overridden = false, got = 0) {
   out.innerHTML = `
     <div class="stack tight">
       <div class="verdict ${ok ? "ok" : "no"}">${head}
-        <div style="font-weight:400;margin-top:6px">Accepted answers: ${q.a.map(esc).join(" · ")}</div>
+        <div style="font-weight:400;margin-top:6px">Accepted answers: ${(q.shown || q.a).map(esc).join(" · ")}</div>
         ${ok ? "" : `<div style="font-weight:400;margin-top:6px">🧠 ${esc(q.trick)}</div>`}
       </div>
       <div class="row">
@@ -347,10 +401,10 @@ function interviewEnd() {
         <div class="display">${passed ? "You passed!" : "Not yet"}</div>
         <p class="muted">${iv.right} right, ${iv.wrong} wrong out of ${iv.log.length} asked.
           ${passed ? "" : "On the real test you need 12 right before 9 wrong."}
-          This app has ${Q.length} of the 128 official questions so far; the real test can ask any of the 128.</p>
+          This app covers ${Q.length} of the 128 official questions, and the real test can ask any of them.</p>
       </div>
       ${missed.length ? `<h2>Practice these again</h2>
-        <ul class="list">${missed.map((q) => `<li><b>${esc(q.q)}</b><br>${esc(q.a.join(" · "))}</li>`).join("")}</ul>` : ""}
+        <ul class="list">${missed.map((q) => `<li><b>${esc(q.q)}</b><br>${esc((q.shown || q.a).join(" · "))}</li>`).join("")}</ul>` : ""}
       <div class="row">
         <a class="btn primary big" href="#/interview" id="again" style="flex:1">Try again</a>
         <a class="btn big" href="#/">Home</a>
