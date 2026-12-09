@@ -17,7 +17,7 @@ export default {
       trick: "Voting grew step by step: any race (15th), women (19th), no poll tax (24th), age 18 (26th). Easiest to say: 'Citizens 18 and older can vote.'" },
     { n: 64, room: "vote", photo: "voting", sticker: "🗳️🏛️🧑‍⚖️",
       trick: "Only citizens get the three big jobs: vote, run for federal office, and serve on a jury. It is the citizen's power pack." },
-    { n: 68, room: "vote", photo: "oath", sticker: "🚪🚪🚪",
+    { n: 68, room: "vote", photo: "statueofliberty", sticker: "🚪🚪🚪",
       trick: "Three doors to citizenship: be BORN here, NATURALIZE (that is you!), or DERIVE it through your parents." },
 
     { n: 65, room: "rights", need: 3, photo: "speech", sticker: "🗣️🤝🙏",
@@ -28,7 +28,7 @@ export default {
     { n: 67, room: "promises", need: 2, photo: "oath", sticker: "✋📜",
       trick: "You need two. Drop, Defend, Obey: DROP your old loyalty to other countries, DEFEND the Constitution, OBEY the laws." },
 
-    { n: 69, room: "serve", need: 2, photo: "voting", sticker: "🙋",
+    { n: 69, room: "serve", need: 2, photo: "speech", sticker: "🙋",
       trick: "You need two. Civic participation means getting involved. Easiest: vote, and join a community group." },
     { n: 70, room: "serve", photo: "voting", sticker: "🗳️",
       trick: "Vote is the first answer on the list and the easiest to remember." },

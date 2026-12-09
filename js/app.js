@@ -53,7 +53,7 @@ function cropFor(q) {
 function pictureHtml(q, r) {
   let inner;
   if (Array.isArray(q.photo)) {
-    inner = `<div class="triptych">${q.photo.map((k, i) =>
+    inner = `<div class="triptych" style="grid-template-columns:repeat(${q.photo.length},1fr)">${q.photo.map((k, i) =>
       `<div class="tp" style="${bg(k, r.color)}">${q.labels ? `<span>${esc(q.labels[i])}</span>` : ""}</div>`).join("")}</div>`;
   } else {
     const [z, x, y] = cropFor(q);
@@ -170,6 +170,7 @@ function lessonPage(id) {
 }
 
 // ---------------------------------------------------------------- study: one question per screen, fits the phone
+const LONG = 14, SHOWN = 6;   // a list longer than LONG shows SHOWN answers, with a button for the rest
 function studyList(scope) {
   if (scope === "review") return Q.filter((q) => progress[q.n] && !progress[q.n].known);
   const [lid, rid] = scope.split(".");
@@ -217,7 +218,8 @@ function study(scope, i) {
           <div id="reveal" hidden class="stack tight">
             <div class="answerbox">
               <div class="lab">✅ The answer: say this</div>
-              <ul class="answers ${q.a.length > 5 ? "many" : ""}">${q.a.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+              <ul class="answers ${q.a.length > 5 ? "many" : ""}">${(q.a.length > LONG ? q.a.slice(0, SHOWN) : q.a).map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+              ${q.a.length > LONG ? `<button class="more" data-act="more">+ ${q.a.length - SHOWN} more accepted answers</button>` : ""}
             </div>
             <div class="trick">
               <div class="lab">🧠 Memory trick <span>(only a helper. You don't say it.)</span></div>
@@ -237,7 +239,11 @@ function study(scope, i) {
       </div>
     </section>`, true);
   const next = () => { location.hash = i < list.length - 1 ? `#/study/${scope}/${i + 1}` : backHref; };
-  app.querySelector('[data-act="reveal"]').onclick = (e) => { app.querySelector("#reveal").hidden = false; e.currentTarget.hidden = true; };
+  app.querySelector('[data-act="reveal"]').onclick = (e) => { app.querySelector("#reveal").hidden = false; e.currentTarget.hidden = true; app.querySelector(".qcard").classList.add("revealed"); };
+  app.querySelector('[data-act="more"]')?.addEventListener("click", (e) => {
+    const ul = app.querySelector(".answers"); ul.innerHTML = q.a.map((x) => `<li>${esc(x)}</li>`).join("");
+    ul.classList.add("lots"); e.currentTarget.remove();
+  });
   app.querySelector('[data-act="hear-q"]')?.addEventListener("click", () => say(q.q));
   app.querySelector('[data-act="hear-a"]')?.addEventListener("click", () => say(spoken(q.a[0])));
   app.querySelector('[data-act="knew"]').onclick = () => { mark(q.n, true); next(); };

@@ -35,7 +35,7 @@ export default {
       trick: "The Cold War was a chilly stare-down between the U.S. and the Soviet Union (the USSR)." },
     { n: 109, room: "cold", photo: "coldwar", sticker: "☢️",
       trick: "Two big fears: communism and nuclear war. You can say either one." },
-    { n: 110, room: "cold", photo: "vietnam", sticker: "🛑",
+    { n: 110, room: "cold", photo: "korea", sticker: "🛑",
       trick: "Korea and Vietnam have the same answer: to stop the spread of communism." },
     { n: 111, room: "cold", photo: "vietnam", sticker: "🛑",
       trick: "Same as Korea: to stop the spread of communism." },

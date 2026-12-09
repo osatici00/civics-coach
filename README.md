@@ -2,7 +2,7 @@
 
 A study app for the U.S. citizenship civics test (2025 version). It shows real photos, gives a picture trick for each question, and runs a spoken mock interview. It is a PWA: one website that installs on a phone like an app and works offline.
 
-Prototype scope: **Lesson 1, The Three Branches**. It covers 21 of the 128 official questions.
+Eight lessons cover 120 of the 128 official questions. The other 8 have answers that depend on where you live or who is in office (your senators, representative, governor, state capital, the President, Vice President, Speaker and Chief Justice). They need a ZIP-code step and are not in the app yet.
 
 ## Run it
 
@@ -17,8 +17,9 @@ Then open http://127.0.0.1:8765. There is no build step and nothing to install.
 | Path | What it is |
 |---|---|
 | `data/uscis-2025-questions.json` | All 128 official questions and answers, word for word. Parsed from the USCIS M-1778 PDF (09/25). |
-| `js/lesson-branches.js` | Lesson 1: the "government house", the questions, and our picture tricks. |
-| `js/photos.js` | Real photos with their credits and licenses. |
+| `js/lessons/*.js` | One file per lesson: its rooms, and for each question the picture, sticker and memory trick. No question text lives here. |
+| `js/lessons.js` | The lesson list. It fills in each question's official wording, answers and 65/20 star from the data file by question number. |
+| `js/photos.js` | Real photos, each with its credit, license and Wikimedia Commons page. Public domain or CC0 only. |
 | `js/match.js` | Checks spoken and typed answers. Accepts "435" or "four hundred thirty five", and ignores the optional words in parentheses. |
 | `js/speech.js` | Reads questions aloud and listens to answers (browser speech APIs). |
 | `js/app.js` | The screens: home, the house, question cards, mock interview, review. |
@@ -39,7 +40,9 @@ Then open http://127.0.0.1:8765. There is no build step and nothing to install.
 
 ## Photo credits
 
-All photos are public domain or CC0, from Wikimedia Commons. Licenses were checked through the Commons API.
+All photos are public domain or CC0, from Wikimedia Commons. Licenses were checked through the Commons API. Each photo's credit and file page are in `js/photos.js`, and the app shows the credit on every card. Never add a CC BY or CC BY-SA file.
+
+The earliest six photos:
 
 - U.S. Capitol, west front: Architect of the Capitol.
 - House Chamber, joint session (2024): The White House.
@@ -52,3 +55,9 @@ All photos are public domain or CC0, from Wikimedia Commons. Licenses were check
 
 - Microphone answers need Chrome, Edge or Safari, served over HTTPS (or localhost). Elsewhere the app falls back to typing.
 - Offline mode needs HTTPS too. To try it on a phone, the site has to be hosted, for example on GitHub Pages.
+
+## Picture rules for cards
+
+- A card can show one photo, a strip of several (`photo: ["a", "b"]` with `labels`), and a big overlay emoji that shows the memory trick on the picture (`overlay: { e, x, y, size, rot }`).
+- If a photo is used by several questions in one lesson, each reuse gets a different crop automatically. Set `crop: [zoom, x%, y%]` to choose one yourself.
+- The question card has to fit one phone screen (about 393×660) with no scrolling, with and without the answer showing.

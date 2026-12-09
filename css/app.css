@@ -204,3 +204,23 @@ body.fit .disclaimer { display: none; }
 .trick { flex-direction: column; gap: 2px; }
 .trick .lab { padding: 0; color: #8a6b00; }
 .trick .lab span { font-weight: 600; text-transform: none; letter-spacing: 0; }
+
+/* After "Show answer": give the text the room; the picture shrinks, never the other way round. */
+.qcard.revealed .photo { min-height: 44px; }
+.qcard.revealed .qbody { padding-top: 12px; gap: 6px; }
+.qcard.revealed .qtext { font-size: 18px; }
+.qcard.revealed .qnum { font-size: 12px; }
+.qcard.revealed .answers { font-size: 14px; padding-top: 6px; padding-bottom: 6px; }
+.qcard.revealed .answers.many { font-size: 12px; }
+.qcard.revealed .trick { font-size: 13px; padding: 6px 9px; }
+.qcard.revealed .lab { padding-top: 2px; padding-bottom: 2px; }
+@media (max-height: 660px) { .qcard.revealed .qtext { font-size: 17px; } .qcard.revealed .trick { font-size: 12.5px; } }
+.qcard.fit .answers.lots, .qcard.revealed .answers.lots { columns: 3; font-size: 11.5px; padding-left: 20px; line-height: 1.3; }
+.more { border: 0; background: none; padding: 4px 12px 6px; font-size: 13px; font-weight: 700; color: var(--good); text-align: left; text-decoration: underline; }
+@media (max-height: 680px) {
+  .qcard.revealed .answers { font-size: 13px; line-height: 1.25; }
+  .qcard.revealed .qbody { gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+  .qcard.revealed .qline { margin-top: 0; }
+  .qcard.revealed .lab { font-size: 11px; }
+  .qcard.revealed .row.nowrap .btn { min-height: 36px; }
+}

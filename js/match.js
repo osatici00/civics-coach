@@ -9,8 +9,25 @@ const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
   "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 
+const ORD = ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh",
+  "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth", "seventeenth", "eighteenth", "nineteenth", "twentieth"];
+const suffix = (n) => (n % 100 >= 11 && n % 100 <= 13 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th");
+
+// "fifteenth" and "twenty fourth" become "15th" and "24th", the way the official answers write them.
+function ordinals(text) {
+  const w = text.split(" "); const out = [];
+  for (let i = 0; i < w.length; i++) {
+    const o = ORD.indexOf(w[i]);
+    if (o > 0) { out.push(o + suffix(o)); continue; }
+    const tens = TENS.indexOf(w[i]); const nextO = ORD.indexOf(w[i + 1]);
+    if (tens >= 2 && nextO > 0 && nextO < 10) { const n = tens * 10 + nextO; out.push(n + suffix(n)); i++; continue; }
+    out.push(w[i]);
+  }
+  return out.join(" ");
+}
+
 export function norm(s) {
-  return s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  return ordinals(s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim());
 }
 
 // "four hundred thirty five" -> 435 (handles what speech recognition usually returns)

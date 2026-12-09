@@ -17,7 +17,7 @@ export default {
     { n: 91, room: "grow", photo: "louisiana", sticker: "1️⃣8️⃣1️⃣2️⃣",
       trick: "The easiest to say: the War of 1812 (named after its year), or the Civil War." },
 
-    { n: 92, room: "war", photo: "gettysburg", sticker: "⚔️🏘️",
+    { n: 92, room: "war", photo: "emancipation", sticker: "⚔️🏘️",
       trick: "CIVIL means fighting among citizens of the same country: the North against the South." },
     { n: 93, room: "war", photo: "gettysburg", sticker: "📜",
       trick: "Easiest to say: the Emancipation Proclamation, or the Battle of Gettysburg." },
@@ -25,7 +25,7 @@ export default {
       trick: "Lincoln is on the penny and the $5 bill. He freed the slaves and saved the Union." },
     { n: 95, room: "war", photo: "emancipation", sticker: "🔓",
       trick: "EMANCIPATE means set free. The Emancipation Proclamation freed the slaves in the Confederate states." },
-    { n: 96, room: "war", photo: "gettysburg", sticker: "⛓️➡️🔓",
+    { n: 96, room: "war", photo: "lincoln", sticker: "⛓️➡️🔓",
       trick: "Slavery ended because of the Civil War. The war ended it, and the 13th Amendment made it final." },
 
     { n: 97, room: "after", photo: "reconstruction", sticker: "1️⃣4️⃣",
