@@ -5,7 +5,7 @@ export default {
   title: "The 1900s to Today",
   emoji: "🚀",
   layout: "path",
-  intro: "World wars, the Depression, the Cold War, civil rights and September 11: the modern story in five stops.",
+  intro: "World wars, the Depression, the Cold War, civil rights and September 11: the modern story in order.",
   rooms: [
     { id: "ww", name: "1900–1945", job: "World wars, women's vote and the Depression", photo: "pearlharbor", color: "#2F6FE0", emoji: "🌍" },
     { id: "cold", name: "The Cold War", job: "The Soviet Union, Korea and Vietnam", photo: "coldwar", color: "#8A5A2B", emoji: "❄️" },

@@ -5,7 +5,7 @@ export default {
   title: "The Three Branches",
   emoji: "🏛️",
   layout: "house",
-  intro: "Picture the U.S. government as one big house with three rooms. Each room has one job: one room MAKES the laws, one room CARRIES OUT the laws, and one room EXPLAINS the laws.",
+  intro: "Three branches, three jobs: one MAKES the laws, one CARRIES OUT the laws, and one EXPLAINS the laws.",
   rooms: [
     { id: "foundation", name: "The Foundation", job: "The Constitution holds the whole house up", photo: "constitution", color: "#8A5A2B", emoji: "📜" },
     { id: "legislative", name: "Legislative Room", job: "Congress — MAKES the laws", photo: "capitol", color: "#2F6FE0", emoji: "✍️" },

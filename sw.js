@@ -1,10 +1,10 @@
 // Offline support: app files are cached on install; photos and fonts are cached the first time they load.
-const VERSION = "v3";
+const VERSION = "v4";
 const APP = `cc-app-${VERSION}`;
 const RUNTIME = `cc-runtime-${VERSION}`;
 const FILES = [
   "./", "index.html", "manifest.webmanifest", "css/app.css", "data/uscis-2025-questions.json", "data/officials.json",
-  "js/app.js", "js/lessons.js", "js/photos.js", "js/match.js", "js/speech.js", "js/officials.js",
+  "js/app.js", "js/lessons.js", "js/photos.js", "js/match.js", "js/officials.js",
   "js/lessons/branches.js", "js/lessons/ideas.js", "js/lessons/govt2.js", "js/lessons/rights.js",
   "js/lessons/founding.js", "js/lessons/civilwar.js", "js/lessons/modern.js", "js/lessons/symbols.js", "js/lessons/officials.js",
   "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",

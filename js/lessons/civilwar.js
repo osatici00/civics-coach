@@ -5,7 +5,7 @@ export default {
   title: "The 1800s: Growth & Civil War",
   emoji: "🎩",
   layout: "path",
-  intro: "A country that doubled in size, split in a war over slavery, and then widened who counts: the 1800s in three stops.",
+  intro: "A country that doubled in size, split in a war over slavery, and then widened who counts: the 1800s in order.",
   rooms: [
     { id: "grow", name: "Growing & wars", job: "The Louisiana Purchase and early wars", photo: "louisiana", color: "#8A5A2B", emoji: "🗺️" },
     { id: "war", name: "The Civil War", job: "North against South, and Lincoln", photo: "gettysburg", color: "#2F6FE0", emoji: "🎩" },

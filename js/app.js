@@ -1,7 +1,6 @@
 import { LESSONS, loadOfficial } from "./lessons.js";
 import { PHOTOS } from "./photos.js";
-import { isCorrect, countMatches, spoken } from "./match.js";
-import { say, stopSpeaking, canSpeak, canListen, listen } from "./speech.js";
+import { isCorrect, countMatches } from "./match.js";
 import { getMe, setMe, zipToState, officialsData } from "./officials.js";
 
 const app = document.getElementById("app");
@@ -31,7 +30,6 @@ function bg(key, color = "#333") {
   return `background:linear-gradient(135deg,${color},#1B1A2E);`;
 }
 function render(html, fit = false) {
-  stopSpeaking();
   document.body.classList.toggle("fit", fit);
   app.innerHTML = html;
   app.focus({ preventScroll: true });
@@ -119,8 +117,8 @@ function home() {
     <section class="stack">
       <div class="hero">
         <div class="kicker" style="color:var(--yellow)">U.S. citizenship civics test · 2025 version</div>
-        <h1>Learn it with pictures. Practice it out loud.</h1>
-        <p>The officer asks up to 20 of the 128 official questions, out loud. You need 12 right.
+        <h1>Learn it with pictures. Practice the real test.</h1>
+        <p>The officer asks up to 20 of the 128 official questions. You need 12 right.
            Pick a lesson, then practice in the mock interview.</p>
         <div class="progress" aria-label="${k} of ${Q.length} known"><span style="width:${(100 * k) / Q.length}%"></span></div>
         <p style="font-size:14px">${k} of ${Q.length} questions known</p>
@@ -145,9 +143,9 @@ function home() {
       <h2 class="section-title">Practice</h2>
       <div class="tiles">
         <a class="tile" href="#/interview">
-          <span class="big-emoji">🎙️</span>
+          <span class="big-emoji">📝</span>
           <h2>Mock interview</h2>
-          <p>An "officer" asks 20 random questions aloud. You answer${canListen ? " by voice" : " by typing"}. Stops at 12 right or 9 wrong, like the real test.</p>
+          <p>An "officer" asks 20 random questions. You type your answers. Stops at 12 right or 9 wrong, like the real test.</p>
         </a>
         <a class="tile" href="#/review">
           <span class="big-emoji">🔁</span>
@@ -158,62 +156,31 @@ function home() {
     </section>`);
 }
 
-// ---------------------------------------------------------------- one lesson: its rooms (parts of the lesson)
+// ---------------------------------------------------------------- one lesson: its questions, in order, with your progress
 function lessonPage(id) {
   const L = lessonById[id];
   if (!L) return (location.hash = "#/");
-  const n = L.questions.length;
-  const roomCard = (r) => {
-    const qs = roomQs(L, r.id);
-    return { r, qs, line: `${plural(qs.length, "question")} · ${countKnown(qs)} known` };
-  };
-  const first = (r) => roomQs(L, r.id)[0]?.photo;
-  const thumb = (r) => { const p = r.photo || first(r); return Array.isArray(p) ? p[0] : p; };
-  let rooms;
-  if (L.layout === "house") {
-    const top = L.rooms.filter((r) => r.id !== "foundation").map(roomCard);
-    const f = L.rooms.find((r) => r.id === "foundation");
-    const fc = f && roomCard(f);
-    rooms = `
-      <div class="palace" role="group" aria-label="The government house">
-        <div class="roof"><span>THE U.S. GOVERNMENT</span></div>
-        <div class="rooms">
-          ${top.map(({ r, line }) => `
-            <a class="room" href="#/study/${L.id}.${r.id}/0" style="${bg(thumb(r), r.color)}">
-              <span class="room-emoji" aria-hidden="true">${r.emoji}</span>
-              <span class="room-label">
-                <span class="room-name">${esc(r.name)}</span>
-                <span class="room-job">${esc(r.job)}</span>
-                <span class="room-job"><b>${esc(line)}</b></span>
-              </span>
-            </a>`).join("")}
-        </div>
-        ${fc ? `<a class="foundation" href="#/study/${L.id}.${f.id}/0">
-          <span style="font-size:28px" aria-hidden="true">${f.emoji}</span>
-          <span><strong>${esc(f.name)}</strong><br><span style="font-size:13px">${esc(f.job)} · ${esc(fc.line)}</span></span>
-        </a>` : ""}
-      </div>`;
-  } else {
-    rooms = `<div class="stops">${L.rooms.map(roomCard).map(({ r, line }, i) => `
-      <a class="stop" href="#/study/${L.id}.${r.id}/0">
-        <span class="stop-photo" style="${bg(thumb(r), r.color)}"><span class="stop-num" style="background:${r.color}">${i + 1}</span></span>
-        <span class="stop-text"><strong>${esc(r.name)}</strong><span>${esc(r.job)}</span><b>${esc(line)}</b></span>
-        <span class="stop-go" aria-hidden="true">›</span>
-      </a>`).join("")}</div>`;
-  }
+  const list = studyList(L.id);
+  const kn = countKnown(list), seen = list.filter((q) => progress[q.n]).length;
+  const status = (q) => progress[q.n] ? (progress[q.n].known ? ["known", "✓ Learned"] : ["notyet", "Not yet"]) : ["new", "New"];
+  const firstNew = list.findIndex((q) => !progress[q.n]);
+  const cont = seen > 0 && firstNew > 0;
+  const startAt = cont ? firstNew : 0;
   render(`
     <section class="stack">
       <a href="#/" class="muted">← All lessons</a>
       <div class="kicker">Lesson ${L.number}</div>
       <h1 style="font-size:32px">${esc(L.title)}</h1>
       <p class="muted" style="margin:0;line-height:1.5">${esc(L.intro)}</p>
-      <div class="how">
-        <b>${plural(n, "question")}, split into ${plural(L.rooms.length, L.layout === "house" ? "room" : "stop")}.</b>
-        Tap one to study just that part, or start at the beginning and go through everything in order.
-      </div>
+      <a class="btn primary big" href="#/study/${L.id}/${startAt}">${cont ? "Continue" : "Start"}<span class="btn-sub">${cont ? `question ${startAt + 1} of ${list.length}` : `${list.length} questions, in order`}</span></a>
+      <div class="muted small">${kn} learned · ${seen - kn} not yet · ${list.length - seen} new</div>
       ${L.setup ? setupHtml() : ""}
-      ${rooms}
-      <a class="btn primary big" href="#/study/${L.id}/0">Start at the beginning<span class="btn-sub">all ${n} questions, in order</span></a>
+      <div class="qlist">${list.map((q, i) => { const [cls, txt] = status(q); return `
+        <a class="qrow ${cls}" href="#/study/${L.id}/${i}">
+          <span class="qn">${i + 1}</span>
+          <span class="qt">${esc(q.q)}</span>
+          <span class="qs">${txt}</span>
+        </a>`; }).join("")}</div>
     </section>`);
   if (L.setup) bindSetup();
 }
@@ -222,11 +189,10 @@ function lessonPage(id) {
 const LONG = 14, SHOWN = 6;   // a list longer than LONG shows SHOWN answers, with a button for the rest
 function studyList(scope) {
   if (scope === "review") return Q.filter((q) => progress[q.n] && !progress[q.n].known);
-  const [lid, rid] = scope.split(".");
-  const L = lessonById[lid];
+  const L = lessonById[scope.split(".")[0]];
   if (!L) return [];
   const order = L.rooms.map((r) => r.id);
-  return L.questions.filter((q) => !rid || q.room === rid).sort((a, b) => order.indexOf(a.room) - order.indexOf(b.room));
+  return [...L.questions].sort((a, b) => order.indexOf(a.room) - order.indexOf(b.room));
 }
 
 function study(scope, i) {
@@ -241,10 +207,9 @@ function study(scope, i) {
   const pk = Array.isArray(q.photo) ? q.photo[0] : q.photo;
   const ph = PHOTOS[pk] || {};
   const isReview = scope === "review";
-  const rid = scope.split(".")[1];
   const backHref = isReview ? "#/" : `#/lesson/${L.id}`;
   const backText = isReview ? "Home" : L.title;
-  const where = isReview ? "Review" : rid ? r.name : `All ${list.length} questions`;
+  const where = isReview ? "Review" : "Question";
   render(`
     <section class="study">
       <div class="study-head">
@@ -254,14 +219,12 @@ function study(scope, i) {
       <article class="qcard fit">
         <div class="photo" role="img" aria-label="${esc(ph.credit || r.name)}">
           ${pictureHtml(q, r)}
-          <span class="roomtag" style="background:${r.color}">${esc(r.name)}</span>
           ${q.overlay || q.labels ? "" : `<span class="sticker" aria-hidden="true">${q.sticker}</span>`}
           ${ph.page && !Array.isArray(q.photo) ? `<a class="credit" href="${ph.page}" target="_blank" rel="noopener">${esc(ph.credit)}</a>` : ""}
         </div>
         <div class="qbody">
           <div class="qline">
             <span class="qnum">Official question #${q.n}${q.star ? '<span class="star">★ 65/20</span>' : ""}</span>
-            ${canSpeak ? `<button class="btn icon sm" data-act="hear-q" aria-label="Hear the question">🔊</button>` : ""}
           </div>
           <h2 class="qtext">${esc(q.q)}</h2>
           ${q.need > 1 ? `<div class="need">Give ${q.need} answers</div>` : ""}
@@ -280,7 +243,6 @@ function study(scope, i) {
               <span>${esc(q.trick)}</span>
             </div>
             <div class="row nowrap">
-              ${canSpeak ? `<button class="btn icon sm" data-act="hear-a" aria-label="Hear the answer">🔊</button>` : ""}
               <button class="btn good sm grow" data-act="knew">✓ I knew it</button>
               <button class="btn bad sm grow" data-act="notyet">Not yet</button>
             </div>
@@ -298,8 +260,6 @@ function study(scope, i) {
     const ul = app.querySelector(".answers"); ul.innerHTML = ans.map((x) => `<li>${esc(x)}</li>`).join("");
     ul.classList.add("lots"); e.currentTarget.remove();
   });
-  app.querySelector('[data-act="hear-q"]')?.addEventListener("click", () => say(q.q));
-  app.querySelector('[data-act="hear-a"]')?.addEventListener("click", () => say(spoken(ans[0] || "")));
   app.querySelector('[data-act="knew"]').onclick = () => { mark(q.n, true); next(); };
   app.querySelector('[data-act="notyet"]').onclick = () => { mark(q.n, false); next(); };
 }
@@ -327,36 +287,16 @@ function interviewAsk() {
       </div>
       <div class="officer"><span class="face" aria-hidden="true">👮</span>
         <div class="bubble">${esc(q.q)}${q.need > 1 ? `<div class="need" style="margin-top:6px">Give ${q.need} answers</div>` : ""}</div></div>
-      ${canListen ? `
-        <button class="mic" id="mic" aria-label="Answer by speaking">🎙️</button>
-        <p class="heard" id="heard">Tap the microphone and say your answer.</p>` : ""}
       <form class="field" id="typed">
         <label class="sr" for="ans">Your answer</label>
-        <input id="ans" autocomplete="off" placeholder="${canListen ? "…or type your answer" : "Type your answer"}">
+        <input id="ans" autocomplete="off" placeholder="Type your answer">
         <button class="btn primary">Check</button>
       </form>
       <button class="btn" id="dontknow">I don't know</button>
       <div id="out"></div>
-      ${canSpeak ? `<button class="btn icon" id="repeat">🔊 Repeat question</button>` : ""}
     </section>`);
-  if (canSpeak) { setTimeout(() => say(q.q), 250); app.querySelector("#repeat").onclick = () => say(q.q); }
   app.querySelector("#typed").onsubmit = (e) => { e.preventDefault(); const v = app.querySelector("#ans").value.trim(); if (v) interviewGrade(q, v); };
   app.querySelector("#dontknow").onclick = () => interviewGrade(q, "");
-  const mic = app.querySelector("#mic");
-  if (mic) mic.onclick = async () => {
-    stopSpeaking(); mic.classList.add("listening");
-    const heard = app.querySelector("#heard"); heard.textContent = "Listening…";
-    try {
-      const t = await listen();
-      mic.classList.remove("listening");
-      if (!t) { heard.textContent = "I didn't hear anything. Try again, or type."; return; }
-      heard.textContent = `You said: "${t.split(" | ")[0]}"`;
-      interviewGrade(q, t);
-    } catch {
-      mic.classList.remove("listening");
-      heard.textContent = "The microphone isn't available here. Please type your answer.";
-    }
-  };
 }
 function interviewGrade(q, reply) {
   let ok = false, got = 0;
@@ -373,7 +313,7 @@ function finishGrade(q, reply, ok, overridden = false, got = 0) {
   const sc = app.querySelectorAll(".score b");
   if (sc.length === 3) { sc[0].textContent = iv.right; sc[1].textContent = iv.wrong; sc[2].textContent = iv.list.length - iv.i - 1; }
   const out = app.querySelector("#out");
-  app.querySelectorAll("#typed button, #typed input, #dontknow, #mic").forEach((el) => (el.disabled = true));
+  app.querySelectorAll("#typed button, #typed input, #dontknow").forEach((el) => (el.disabled = true));
   const head = ok ? "✓ Correct!" : q.need > 1 && got ? `✗ ${got} of ${q.need} needed.` : "✗ Not quite.";
   out.innerHTML = `
     <div class="stack tight">
@@ -388,7 +328,6 @@ function finishGrade(q, reply, ok, overridden = false, got = 0) {
     </div>`;
   app.querySelector("#next").onclick = () => { iv.i++; interviewAsk(); };
   app.querySelector("#override")?.addEventListener("click", () => finishGrade(q, reply, true, true));
-  if (canSpeak) say(ok ? "Correct." : `The answer is: ${spoken(q.a[0])}.`);
   app.querySelector("#next").focus();
 }
 function interviewEnd() {
@@ -410,7 +349,6 @@ function interviewEnd() {
         <a class="btn big" href="#/">Home</a>
       </div>
     </section>`);
-  if (canSpeak) say(passed ? "Congratulations, you passed." : "Not yet. Keep practicing.");
   app.querySelector("#again").onclick = (e) => { e.preventDefault(); interviewStart(); };
   iv = null;
 }

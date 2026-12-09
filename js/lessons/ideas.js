@@ -5,7 +5,7 @@ export default {
   title: "The Constitution & Big Ideas",
   emoji: "📜",
   layout: "path",
-  intro: "Three stops: the big ideas of our government, the Constitution that writes them down, and the Declaration of Independence that started it all.",
+  intro: "The big ideas of our government, the Constitution that writes them down, and the Declaration of Independence that started it all.",
   rooms: [
     { id: "system", name: "Our system", job: "What kind of government and economy we have", photo: "voting", color: "#2F6FE0", emoji: "🗳️" },
     { id: "constitution", name: "The Constitution", job: "The rulebook of the country", photo: "billofrights", color: "#8A5A2B", emoji: "📜" },
