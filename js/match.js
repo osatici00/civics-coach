@@ -45,12 +45,17 @@ export function isCorrect(reply, answers) {
   for (const ans of answers) {
     const nums = numbersIn(ans);
     if (nums.length && nums.some((n) => rWords.has(n))) return true;
-    const keys = keyWords(ans).filter((w) => !/^\d+$/.test(w));
+    const keys = keyWords(ans);
     if (!keys.length) continue;
     const hit = keys.filter((w) => rWords.has(w) || [...rWords].some((x) => x.length > 4 && (x.startsWith(w) || w.startsWith(x)))).length;
     if (hit >= (keys.length <= 2 ? keys.length : Math.round(keys.length * 0.67))) return true;
   }
   return false;
+}
+
+// For questions that ask for several answers ("Name three…"): how many different official answers appear in the reply.
+export function countMatches(reply, answers) {
+  return answers.filter((a) => isCorrect(reply, [a])).length;
 }
 
 // Answer text without the optional parts, for reading aloud and display: "(U.S.) Constitution" -> "U.S. Constitution"

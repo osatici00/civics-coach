@@ -125,3 +125,82 @@ main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 20px 16p
 .list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .list li { padding: 12px 14px; border-radius: 14px; background: var(--card); border: 2px solid var(--line); line-height: 1.45; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- v2: lessons list, lesson stops, one-screen question layout ---------- */
+.section-title { font-size: 22px; margin-top: 6px; }
+.lessons { display: grid; gap: 10px; }
+.lesson-tile { display: flex; gap: 14px; align-items: center; padding: 14px; border-radius: 18px; background: var(--card);
+  border: 2px solid var(--ink); text-decoration: none; box-shadow: 0 4px 0 var(--ink); }
+.lt-emoji { font-size: 34px; width: 48px; text-align: center; flex: none; }
+.lt-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.lt-text strong { font-family: "Baloo 2", sans-serif; font-size: 18px; line-height: 1.15; }
+.lt-num { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.lt-text .progress { height: 7px; margin-top: 3px; }
+.hero .progress { background: rgba(255,255,255,.2); }
+.how { padding: 12px 14px; border-radius: 14px; background: #FFF6D1; border: 2px dashed #E3B800; line-height: 1.45; font-size: 15px; }
+.btn-sub { display: block; font-size: 13px; font-weight: 600; opacity: .8; }
+.btn.big:has(.btn-sub) { flex-direction: column; gap: 0; padding: 8px 20px; }
+.stops { display: flex; flex-direction: column; gap: 10px; }
+.stop { display: flex; align-items: stretch; gap: 12px; text-decoration: none; background: var(--card); border: 2px solid var(--ink);
+  border-radius: 18px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); }
+.stop-photo { position: relative; width: 104px; flex: none; background-size: cover; background-position: center; }
+.stop-num { position: absolute; left: 8px; top: 8px; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 800;
+  display: grid; place-items: center; border: 2px solid #fff; }
+.stop-text { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 10px 0; min-width: 0; }
+.stop-text strong { font-family: "Baloo 2", sans-serif; font-size: 17px; line-height: 1.15; }
+.stop-text span { font-size: 13px; color: var(--ink-2); line-height: 1.3; }
+.stop-text b { font-size: 13px; }
+.stop-go { align-self: center; padding-right: 12px; font-size: 28px; color: var(--ink-2); }
+.stack.tight { gap: 8px; }
+.row.nowrap { flex-wrap: nowrap; }
+.grow { flex: 1; }
+.btn.sm { min-height: 40px; padding: 0 14px; font-size: 15px; }
+.need { display: inline-block; align-self: flex-start; padding: 2px 10px; border-radius: 99px; background: var(--yellow); font-size: 13px; font-weight: 700; color: var(--ink); }
+
+/* The question screen fits one phone screen with no scrolling. */
+html, body { height: 100%; }
+body.fit { height: 100dvh; overflow: hidden; }
+body.fit .topbar { padding-top: calc(6px + env(safe-area-inset-top)); padding-bottom: 6px; }
+body.fit .brand { font-size: 17px; } body.fit .brand-mark { width: 28px; height: 28px; font-size: 13px; }
+body.fit main { display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+body.fit .disclaimer { display: none; }
+.study { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.study-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; }
+.study-head a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48%; }
+.study-head span { text-align: right; }
+.qcard.fit { flex: 1; min-height: 0; display: flex; flex-direction: column; box-shadow: 0 4px 0 var(--ink); }
+.qcard.fit .photo { flex: 1 1 0; min-height: 84px; aspect-ratio: auto; }
+.qcard.fit .qbody { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 14px 14px 12px; gap: 8px; }
+.qcard.fit .sticker { min-width: 54px; height: 54px; border-radius: 27px; font-size: 26px; bottom: -20px; right: 12px; z-index: 2; }
+.qcard.fit .qtext { font-size: 21px; padding-right: 40px; }
+.qcard.fit .qline { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.qcard.fit .answers { padding: 8px 12px 8px 26px; font-size: 15px; line-height: 1.35; }
+.qcard.fit .answers.many { columns: 2; font-size: 13px; padding-left: 24px; }
+.qcard.fit .trick { padding: 8px 10px; font-size: 14px; line-height: 1.35; }
+.nav .btn { min-width: 96px; }
+@media (max-height: 640px) { .qcard.fit .qtext { font-size: 19px; } .qcard.fit .trick { font-size: 13px; } }
+
+/* Mock interview: a little tighter so it fits more often */
+.mic { width: 76px; height: 76px; font-size: 32px; box-shadow: 0 4px 0 var(--ink); }
+.officer { padding: 12px; } .officer .bubble { font-size: 19px; } .officer .face { font-size: 36px; }
+.score b { font-size: 22px; } .score div { padding: 6px; font-size: 12px; }
+.heard { margin: 0; min-height: 20px; font-size: 14px; }
+
+/* ---------- v3: picture area with crops, three-photo strip, overlay emoji, answer vs trick labels ---------- */
+.photo { overflow: hidden; }
+.photo-img { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.triptych { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: #fff; }
+.tp { position: relative; background-size: cover; background-position: center; }
+.tp span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 2px 4px; text-align: center; color: #fff; font-size: 11px;
+  font-weight: 800; letter-spacing: .04em; text-transform: uppercase; background: linear-gradient(to top, rgba(0,0,0,.8), transparent); }
+.overlay { position: absolute; z-index: 2; line-height: 1; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.55)); }
+.roomtag, .credit { z-index: 3; }
+.qcard.fit .sticker { z-index: 4; }
+.answerbox { border-radius: 14px; background: #E8F6EE; border: 2px solid var(--good); overflow: hidden; }
+.answerbox .answers { background: none; border: 0; border-radius: 0; margin: 0; font-weight: 700; }
+.lab { padding: 4px 12px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.answerbox .lab { background: var(--good); color: #fff; }
+.trick { flex-direction: column; gap: 2px; }
+.trick .lab { padding: 0; color: #8a6b00; }
+.trick .lab span { font-weight: 600; text-transform: none; letter-spacing: 0; }
