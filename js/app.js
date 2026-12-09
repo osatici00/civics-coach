@@ -1,5 +1,6 @@
 import { LESSONS, loadOfficial } from "./lessons.js";
 import { PHOTOS } from "./photos.js";
+import { artHtml } from "./art.js";
 import { isCorrect, countMatches } from "./match.js";
 import { getMe, setMe, zipToState, officialsData } from "./officials.js";
 
@@ -50,6 +51,7 @@ function cropFor(q) {
 // The picture area of a question card: one photo, or three side by side (photo: ["a","b","c"]), plus an optional big
 // overlay emoji that shows the memory trick right on the picture (overlay: { e, x, y, size, rot }).
 function pictureHtml(q, r) {
+  if (q.art) return `<div class="art">${artHtml(q.art)}</div>`;
   let inner;
   if (Array.isArray(q.photo)) {
     inner = `<div class="triptych" style="grid-template-columns:repeat(${q.photo.length},1fr)">${q.photo.map((k, i) =>
@@ -162,7 +164,7 @@ function lessonPage(id) {
   if (!L) return (location.hash = "#/");
   const list = studyList(L.id);
   const kn = countKnown(list), seen = list.filter((q) => progress[q.n]).length;
-  const status = (q) => progress[q.n] ? (progress[q.n].known ? ["known", "✓ Learned"] : ["notyet", "Not yet"]) : ["new", "New"];
+  const status = (q) => progress[q.n] ? (progress[q.n].known ? ["known", "✓"] : ["notyet", "✕"]) : ["new", ""];
   const firstNew = list.findIndex((q) => !progress[q.n]);
   const cont = seen > 0 && firstNew > 0;
   const startAt = cont ? firstNew : 0;
@@ -173,13 +175,13 @@ function lessonPage(id) {
       <h1 style="font-size:32px">${esc(L.title)}</h1>
       <p class="muted" style="margin:0;line-height:1.5">${esc(L.intro)}</p>
       <a class="btn primary big" href="#/study/${L.id}/${startAt}">${cont ? "Continue" : "Start"}<span class="btn-sub">${cont ? `question ${startAt + 1} of ${list.length}` : `${list.length} questions, in order`}</span></a>
-      <div class="muted small">${kn} learned · ${seen - kn} not yet · ${list.length - seen} new</div>
+      <div class="muted small legend"><span class="qs mini known">✓</span> ${kn} learned &nbsp; <span class="qs mini notyet">✕</span> ${seen - kn} not yet &nbsp; <span class="qs mini"></span> ${list.length - seen} not seen</div>
       ${L.setup ? setupHtml() : ""}
       <div class="qlist">${list.map((q, i) => { const [cls, txt] = status(q); return `
         <a class="qrow ${cls}" href="#/study/${L.id}/${i}">
           <span class="qn">${i + 1}</span>
           <span class="qt">${esc(q.q)}</span>
-          <span class="qs">${txt}</span>
+          <span class="qs" aria-label="${cls === "known" ? "learned" : cls === "notyet" ? "not yet" : "not seen yet"}">${txt}</span>
         </a>`; }).join("")}</div>
     </section>`);
   if (L.setup) bindSetup();
@@ -214,13 +216,12 @@ function study(scope, i) {
     <section class="study">
       <div class="study-head">
         <a href="${backHref}" class="muted">← ${esc(backText)}</a>
-        <span class="muted">${esc(where)} · <b>${i + 1} of ${list.length}</b></span>
+        <span class="pager"><a class="pg ${i === 0 ? "off" : ""}" href="#/study/${scope}/${i - 1}" aria-label="Previous question">‹</a><b>${i + 1} of ${list.length}</b><a class="pg ${i === list.length - 1 ? "off" : ""}" href="#/study/${scope}/${i + 1}" aria-label="Next question">›</a></span>
       </div>
       <article class="qcard fit">
         <div class="photo" role="img" aria-label="${esc(ph.credit || r.name)}">
           ${pictureHtml(q, r)}
-          ${q.overlay || q.labels ? "" : `<span class="sticker" aria-hidden="true">${q.sticker}</span>`}
-          ${ph.page && !Array.isArray(q.photo) ? `<a class="credit" href="${ph.page}" target="_blank" rel="noopener">${esc(ph.credit)}</a>` : ""}
+          ${!q.art && ph.page && !Array.isArray(q.photo) ? `<a class="credit" href="${ph.page}" target="_blank" rel="noopener">${esc(ph.credit)}</a>` : ""}
         </div>
         <div class="qbody">
           <div class="qline">
@@ -249,10 +250,6 @@ function study(scope, i) {
           </div>
         </div>
       </article>
-      <div class="nav">
-        <a class="btn sm" href="#/study/${scope}/${i - 1}" style="${i === 0 ? "visibility:hidden" : ""}">← Back</a>
-        <a class="btn sm" href="#/study/${scope}/${i + 1}" style="${i === list.length - 1 ? "visibility:hidden" : ""}">Next →</a>
-      </div>
     </section>`, true);
   const next = () => { location.hash = i < list.length - 1 ? `#/study/${scope}/${i + 1}` : backHref; };
   app.querySelector('[data-act="reveal"]').onclick = (e) => { app.querySelector("#reveal").hidden = false; e.currentTarget.hidden = true; app.querySelector(".qcard").classList.add("revealed"); };

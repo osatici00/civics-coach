@@ -251,3 +251,24 @@ body.fit .disclaimer { display: none; }
 .photo .sticker, .qcard.fit .sticker { bottom: 8px; right: 8px; }
 .qcard .qbody { padding-top: 14px; }
 .qcard.fit .qtext { padding-right: 0; }
+
+/* ---------- v6: status boxes, smaller pictures, SVG memory art, pager at the top, nothing at the bottom ---------- */
+.qrow .qs { width: 28px; height: 28px; padding: 0; border-radius: 8px; display: grid; place-items: center; font-size: 17px; font-weight: 900; background: #fff; border: 2.5px solid #9A9AAE; color: #fff; }
+.qrow.known .qs, .qs.mini.known { background: var(--good); border-color: var(--good); color: #fff; }
+.qrow.notyet .qs, .qs.mini.notyet { background: var(--bad); border-color: var(--bad); color: #fff; }
+.qrow.known .qn, .qrow.notyet .qn { background: #EEE7D6; color: var(--ink); }
+.qrow.known { background: #fff; border-color: var(--ink); } .qrow.notyet { background: #fff; border-color: var(--ink); }
+.legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.qs.mini { display: inline-grid; width: 20px; height: 20px; border-radius: 6px; font-size: 13px; border: 2px solid #9A9AAE; background: #fff; place-items: center; vertical-align: middle; }
+.pager { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.pg { display: grid; place-items: center; width: 40px; height: 36px; border-radius: 12px; border: 2px solid var(--ink); background: #fff; text-decoration: none; color: var(--ink); font-size: 24px; line-height: 1; padding-bottom: 3px; }
+.pg.off { visibility: hidden; }
+.study-head { align-items: center; }
+body.fit main { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+.qcard.fit { flex: 0 1 auto; max-height: 100%; }
+.qcard.fit .photo { flex: 0 1 auto; height: clamp(100px, 22dvh, 190px); min-height: 70px; }
+.qcard.revealed .photo { min-height: 70px; }
+.art { position: absolute; inset: 0; display: grid; place-items: center; background: #FBF4E2; }
+.art svg { width: 100%; height: 100%; display: block; }
+.qcard.fit .photo:has(.art) { height: clamp(150px, 33dvh, 290px); min-height: 120px; }
+.qcard.fit .qbody { flex-shrink: 0; overflow: visible; }
