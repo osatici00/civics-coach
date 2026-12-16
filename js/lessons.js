@@ -22,6 +22,8 @@ export async function loadOfficial() {
     L.questions.forEach((q) => {
       const o = off[q.n];
       if (!o) throw new Error(`Question ${q.n} is not in the official list`);
+      q.cl = (L.clusters || []).find((c) => c.qs.includes(q.n)) || null;
+      if (q.cl) q.trick = q.cl.trick;   // related questions share one explanation
       q.q = o.q; q.a = o.answers; q.star = !!o.star; q.need = q.need || 1; q.lesson = L.id;
     });
   });

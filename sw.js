@@ -1,5 +1,5 @@
 // Offline support: app files are cached on install; photos and fonts are cached the first time they load.
-const VERSION = "v5";
+const VERSION = "v7";
 const APP = `cc-app-${VERSION}`;
 const RUNTIME = `cc-runtime-${VERSION}`;
 const FILES = [

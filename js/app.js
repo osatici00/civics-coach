@@ -162,10 +162,10 @@ function home() {
 function lessonPage(id) {
   const L = lessonById[id];
   if (!L) return (location.hash = "#/");
-  const list = studyList(L.id);
+  const list = studyList(L.id), units = unitsFor(L.id);
   const kn = countKnown(list), seen = list.filter((q) => progress[q.n]).length;
   const status = (q) => progress[q.n] ? (progress[q.n].known ? ["known", "✓"] : ["notyet", "✕"]) : ["new", ""];
-  const firstNew = list.findIndex((q) => !progress[q.n]);
+  const firstNew = units.findIndex((u) => u.qs.some((q) => !progress[q.n]));
   const cont = seen > 0 && firstNew > 0;
   const startAt = cont ? firstNew : 0;
   render(`
@@ -174,11 +174,11 @@ function lessonPage(id) {
       <div class="kicker">Lesson ${L.number}</div>
       <h1 style="font-size:32px">${esc(L.title)}</h1>
       <p class="muted" style="margin:0;line-height:1.5">${esc(L.intro)}</p>
-      <a class="btn primary big" href="#/study/${L.id}/${startAt}">${cont ? "Continue" : "Start"}<span class="btn-sub">${cont ? `question ${startAt + 1} of ${list.length}` : `${list.length} questions, in order`}</span></a>
+      <a class="btn primary big" href="#/study/${L.id}/${startAt}">${cont ? "Continue" : "Start"}<span class="btn-sub">${cont ? `card ${startAt + 1} of ${units.length}` : `${list.length} questions in ${units.length} cards`}</span></a>
       <div class="muted small legend"><span class="qs mini known">✓</span> ${kn} learned &nbsp; <span class="qs mini notyet">✕</span> ${seen - kn} not yet &nbsp; <span class="qs mini"></span> ${list.length - seen} not seen</div>
       ${L.setup ? setupHtml() : ""}
       <div class="qlist">${list.map((q, i) => { const [cls, txt] = status(q); return `
-        <a class="qrow ${cls}" href="#/study/${L.id}/${i}">
+        <a class="qrow ${cls}" href="#/study/${L.id}/${unitIndex(units, q)}">
           <span class="qn">${i + 1}</span>
           <span class="qt">${esc(q.q)}</span>
           <span class="qs" aria-label="${cls === "known" ? "learned" : cls === "notyet" ? "not yet" : "not seen yet"}">${txt}</span>
@@ -197,11 +197,51 @@ function studyList(scope) {
   return [...L.questions].sort((a, b) => order.indexOf(a.room) - order.indexOf(b.room));
 }
 
+function unitsFor(scope) {
+  const seen = new Set(), units = [];
+  for (const q of studyList(scope)) {
+    if (q.cl) { if (!seen.has(q.cl.id)) { seen.add(q.cl.id); units.push({ cl: q.cl, qs: q.cl.qs.map((n) => byN[n]) }); } }
+    else units.push({ q, qs: [q] });
+  }
+  return units;
+}
+const unitIndex = (units, q) => units.findIndex((u) => u.qs.includes(q));
+
+function clusterCard(scope, units, i) {
+  const u = units[i], L = lessonById[u.qs[0].lesson];
+  const isReview = scope === "review";
+  const backHref = isReview ? "#/" : `#/lesson/${L.id}`;
+  const shortAns = (q) => (q.shown || q.a).slice(0, q.need > 1 ? 4 : 1).join(" · ");
+  const pager = `<span class="pager"><a class="pg ${i === 0 ? "off" : ""}" href="#/study/${scope}/${i - 1}" aria-label="Previous">‹</a><b>${i + 1} of ${units.length}</b><a class="pg ${i === units.length - 1 ? "off" : ""}" href="#/study/${scope}/${i + 1}" aria-label="Next">›</a></span>`;
+  render(`
+    <section class="study">
+      <div class="study-head"><a href="${backHref}" class="muted">← ${esc(isReview ? "Home" : L.title)}</a>${pager}</div>
+      <article class="qcard fit cluster">
+        <div class="photo"><div class="art">${artHtml(u.cl.art)}</div></div>
+        <div class="qbody">
+          <div class="trick"><div class="lab">💡 Remember</div><span>${esc(u.cl.trick)}</span></div>
+          <ul class="cq">${u.qs.map((q) => `<li><span class="cqq"><b>#${q.n}</b> ${esc(q.q)}${q.need > 1 ? ` <i>(give ${q.need})</i>` : ""}</span><span class="cqa" hidden>${esc(shortAns(q))}</span></li>`).join("")}</ul>
+          <button class="btn primary" data-act="reveal">Show the answers</button>
+          <div id="reveal" hidden class="row nowrap">
+            <button class="btn good sm grow" data-act="knew">✓ I knew them</button>
+            <button class="btn bad sm grow" data-act="notyet">Not yet</button>
+          </div>
+        </div>
+      </article>
+    </section>`, true);
+  const next = () => { location.hash = i < units.length - 1 ? `#/study/${scope}/${i + 1}` : backHref; };
+  app.querySelector('[data-act="reveal"]').onclick = (e) => { app.querySelectorAll(".cqa").forEach((x) => (x.hidden = false)); app.querySelector("#reveal").hidden = false; e.currentTarget.hidden = true; };
+  app.querySelector('[data-act="knew"]').onclick = () => { u.qs.forEach((q) => mark(q.n, true)); next(); };
+  app.querySelector('[data-act="notyet"]').onclick = () => { u.qs.forEach((q) => mark(q.n, false)); next(); };
+}
+
 function study(scope, i) {
-  const list = studyList(scope);
-  if (!list.length) return (location.hash = "#/");
-  i = Math.max(0, Math.min(list.length - 1, i));
-  const q = list[i];
+  const units = unitsFor(scope);
+  if (!units.length) return (location.hash = "#/");
+  i = Math.max(0, Math.min(units.length - 1, i));
+  if (units[i].cl) return clusterCard(scope, units, i);
+  const list = units;
+  const q = list[i].q;
   const L = lessonById[q.lesson];
   const r = L.rooms.find((x) => x.id === q.room);
   const ans = q.shown || q.a;
@@ -240,7 +280,7 @@ function study(scope, i) {
               ${q.dynamic ? `<div class="asof-mini">As of ${fmtDate(officialsData().asOf)}. Check <a href="https://www.uscis.gov/citizenship/testupdates" target="_blank" rel="noopener">uscis.gov/citizenship/testupdates</a> before your interview.</div>` : ""}`}
             </div>
             <div class="trick">
-              <div class="lab">🧠 Memory trick <span>(only a helper. You don't say it.)</span></div>
+              <div class="lab">💡 Remember</div>
               <span>${esc(q.trick)}</span>
             </div>
             <div class="row nowrap">
@@ -316,7 +356,7 @@ function finishGrade(q, reply, ok, overridden = false, got = 0) {
     <div class="stack tight">
       <div class="verdict ${ok ? "ok" : "no"}">${head}
         <div style="font-weight:400;margin-top:6px">Accepted answers: ${(q.shown || q.a).map(esc).join(" · ")}</div>
-        ${ok ? "" : `<div style="font-weight:400;margin-top:6px">🧠 ${esc(q.trick)}</div>`}
+        ${ok ? "" : `<div style="font-weight:400;margin-top:6px">💡 ${esc(q.trick)}</div>`}
       </div>
       <div class="row">
         <button class="btn primary big" id="next" style="flex:1">Next question →</button>
